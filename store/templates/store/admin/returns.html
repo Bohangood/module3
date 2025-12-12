@@ -1,0 +1,108 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Returns - Admin - Online Store{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">🔄 Return Requests</h1>
+
+<!-- Pending Returns -->
+{% if pending_returns %}
+    <h3 class="mt-4 mb-3">⏳ Pending Returns ({{ pending_returns|length }})</h3>
+    <div class="table-responsive">
+        <table class="table table-hover table-warning">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Purchase Price</th>
+                    <th>Purchase Date</th>
+                    <th>Request Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for return in pending_returns %}
+                    <tr>
+                        <td>{{ return.purchase.user.username }}</td>
+                        <td>{{ return.purchase.product.name }}</td>
+                        <td>{{ return.purchase.quantity }}</td>
+                        <td>💰 {{ return.purchase.total_price }}</td>
+                        <td>{{ return.purchase.purchase_date|date:"Y-m-d H:i" }}</td>
+                        <td>{{ return.request_date|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button formaction="{% url 'store:admin_approve_return' return.id %}" type="submit" class="btn btn-success btn-sm">✓ Approve</button>
+                                <button formaction="{% url 'store:admin_reject_return' return.id %}" type="submit" class="btn btn-danger btn-sm">✗ Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <p>No pending returns.</p>
+    </div>
+{% endif %}
+
+<!-- Approved Returns -->
+{% if approved_returns %}
+    <h3 class="mt-5 mb-3">✅ Approved Returns ({{ approved_returns|length }})</h3>
+    <div class="table-responsive">
+        <table class="table table-success">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Refunded Amount</th>
+                    <th>Request Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for return in approved_returns %}
+                    <tr>
+                        <td>{{ return.purchase.user.username }}</td>
+                        <td>{{ return.purchase.product.name }}</td>
+                        <td>{{ return.purchase.quantity }}</td>
+                        <td>💰 {{ return.purchase.total_price }}</td>
+                        <td>{{ return.request_date|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+
+<!-- Rejected Returns -->
+{% if rejected_returns %}
+    <h3 class="mt-5 mb-3">❌ Rejected Returns ({{ rejected_returns|length }})</h3>
+    <div class="table-responsive">
+        <table class="table table-danger">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Amount</th>
+                    <th>Request Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for return in rejected_returns %}
+                    <tr>
+                        <td>{{ return.purchase.user.username }}</td>
+                        <td>{{ return.purchase.product.name }}</td>
+                        <td>{{ return.purchase.quantity }}</td>
+                        <td>💰 {{ return.purchase.total_price }}</td>
+                        <td>{{ return.request_date|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

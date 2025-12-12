@@ -1,0 +1,65 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} - Online Store{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">
+        {% else %}
+            <div class="product-image rounded d-flex align-items-center justify-content-center" style="height: 400px; background-color: #e9ecef;">
+                <span style="font-size: 5rem;">📦</span>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <h1>{{ product.name }}</h1>
+        <p class="text-muted">{{ product.description }}</p>
+        
+        <div class="alert alert-info">
+            <h4>💰 Price: {{ product.price }}</h4>
+        </div>
+        
+        <div class="alert" style="background-color: #e7f3ff;">
+            <h5>Stock Available: {{ product.quantity }}</h5>
+            {% if product.quantity == 0 %}
+                <p class="text-danger">This product is currently out of stock.</p>
+            {% endif %}
+        </div>
+
+        {% if user.is_authenticated and not user.is_staff %}
+            {% if product.quantity > 0 %}
+                <form method="post" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_quantity" class="form-label">Quantity:</label>
+                        {{ form.quantity }}
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-muted">Your wallet: <strong>{{ user.wallet }}</strong></p>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg">
+                        🛒 Buy Now
+                    </button>
+                </form>
+            {% else %}
+                <button class="btn btn-secondary btn-lg" disabled>Out of Stock</button>
+            {% endif %}
+            <a href="{% url 'store:home' %}" class="btn btn-outline-secondary">Back to Products</a>
+        {% else %}
+            <p><a href="{% url 'store:login' %}">Login</a> to purchase this product.</p>
+            <a href="{% url 'store:home' %}" class="btn btn-outline-secondary">Back to Products</a>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .product-image {
+        border: 2px solid #dee2e6;
+    }
+    #id_quantity {
+        max-width: 100px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Purchases - Online Store{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">📦 My Purchases</h1>
+
+{% if purchases %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Total Price</th>
+                    <th>Purchase Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for purchase in purchases %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'store:product_detail' purchase.product.id %}" class="text-decoration-none">
+                                {{ purchase.product.name }}
+                            </a>
+                        </td>
+                        <td>{{ purchase.quantity }}</td>
+                        <td>💰 {{ purchase.total_price }}</td>
+                        <td>
+                            {{ purchase.purchase_date|date:"Y-m-d H:i" }}
+                            {% if not purchase.can_return %}
+                                <br><small class="text-danger">Return window expired</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if purchase.can_return %}
+                                {% if not purchase.return_request %}
+                                    <form method="post" action="{% url 'store:request_return' purchase.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-warning btn-sm">Return Item</button>
+                                    </form>
+                                {% else %}
+                                    <span class="badge bg-secondary">Return requested</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-danger">Cannot return</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <h4>You haven't made any purchases yet.</h4>
+        <p><a href="{% url 'store:home' %}">Browse products</a> to start shopping!</p>
+    </div>
+{% endif %}
+{% endblock %}
