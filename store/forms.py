@@ -4,7 +4,7 @@ from .models import CustomUser, Product, Purchase
 
 
 class CustomUserCreationForm(UserCreationForm):
-    """Registration form for custom user"""
+    
     email = forms.EmailField(required=True)
 
     class Meta:

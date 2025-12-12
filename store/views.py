@@ -14,7 +14,7 @@ from .models import CustomUser, Product, Purchase, Return
 from .forms import CustomUserCreationForm, ProductForm, PurchaseForm
 
 
-# ==================== Authentication Views ====================
+
 
 def register(request):
     """User registration view"""
@@ -66,7 +66,7 @@ def logout_view(request):
     return redirect('store:home')
 
 
-# ==================== User Views ====================
+
 
 def home(request):
     """Home page with product list"""
@@ -88,7 +88,7 @@ def product_detail(request, product_id):
         if form.is_valid():
             quantity = form.cleaned_data['quantity']
             
-            # Check stock
+            
             if product.quantity < quantity:
                 messages.error(request, f'Not enough stock! Only {product.quantity} items available.')
                 return render(request, 'store/product_detail.html', {
@@ -96,7 +96,7 @@ def product_detail(request, product_id):
                     'form': form
                 })
             
-            # Check wallet
+            
             total_price = product.price * Decimal(quantity)
             if request.user.wallet < total_price:
                 messages.error(request, f'Insufficient funds! You need {total_price}, but only have {request.user.wallet}.')
@@ -105,7 +105,7 @@ def product_detail(request, product_id):
                     'form': form
                 })
             
-            # Create purchase
+            
             with transaction.atomic():
                 purchase = Purchase.objects.create(
                     user=request.user,
@@ -114,11 +114,11 @@ def product_detail(request, product_id):
                     total_price=total_price
                 )
                 
-                # Deduct from product stock
+                
                 product.quantity -= quantity
                 product.save()
                 
-                # Deduct from user wallet
+                
                 request.user.wallet -= total_price
                 request.user.save()
                 
@@ -149,28 +149,27 @@ def request_return(request, purchase_id):
     """Request a return for a purchase"""
     purchase = get_object_or_404(Purchase, pk=purchase_id, user=request.user)
     
-    # Check if return is possible
+    
     if not purchase.can_return():
         messages.error(request, 'This item can no longer be returned (3 minutes have passed since purchase).')
         return redirect('store:purchases')
     
-    # Check if return already requested
+    
     if hasattr(purchase, 'return_request'):
         messages.warning(request, 'Return request already exists for this purchase.')
         return redirect('store:purchases')
     
-    # Create return request
+    
     Return.objects.create(purchase=purchase)
     messages.success(request, 'Return request submitted. Please wait for admin approval.')
     
     return redirect('store:purchases')
 
 
-# ==================== Admin Views ====================
+
 
 @staff_member_required
 def admin_products(request):
-    """Admin: View all products"""
     products = Product.objects.all()
     paginator = Paginator(products, 10)
     page_number = request.GET.get('page')
@@ -181,7 +180,6 @@ def admin_products(request):
 
 @staff_member_required
 def admin_add_product(request):
-    """Admin: Add new product"""
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES)
         if form.is_valid():
@@ -199,7 +197,6 @@ def admin_add_product(request):
 
 @staff_member_required
 def admin_edit_product(request, product_id):
-    """Admin: Edit product"""
     product = get_object_or_404(Product, pk=product_id)
     
     if request.method == 'POST':
@@ -220,7 +217,6 @@ def admin_edit_product(request, product_id):
 
 @staff_member_required
 def admin_returns(request):
-    """Admin: View return requests"""
     returns = Return.objects.filter(status='pending')
     approved_returns = Return.objects.filter(status='approved')
     rejected_returns = Return.objects.filter(status='rejected')
@@ -235,25 +231,20 @@ def admin_returns(request):
 @staff_member_required
 @require_http_methods(["POST"])
 def admin_approve_return(request, return_id):
-    """Admin: Approve return request"""
     return_obj = get_object_or_404(Return, pk=return_id)
     purchase = return_obj.purchase
     
     with transaction.atomic():
-        # Delete purchase
         purchase.delete()
         
-        # Return quantity to product
         product = purchase.product
         product.quantity += purchase.quantity
         product.save()
         
-        # Refund to user
         user = purchase.user
         user.wallet += purchase.total_price
         user.save()
-        
-        # Mark return as approved
+    
         return_obj.status = 'approved'
         return_obj.save()
     
@@ -264,7 +255,6 @@ def admin_approve_return(request, return_id):
 @staff_member_required
 @require_http_methods(["POST"])
 def admin_reject_return(request, return_id):
-    """Admin: Reject return request"""
     return_obj = get_object_or_404(Return, pk=return_id)
     
     return_obj.status = 'rejected'
@@ -276,7 +266,6 @@ def admin_reject_return(request, return_id):
 
 @staff_member_required
 def admin_dashboard(request):
-    """Admin dashboard"""
     total_products = Product.objects.count()
     total_purchases = Purchase.objects.count()
     pending_returns = Return.objects.filter(status='pending').count()

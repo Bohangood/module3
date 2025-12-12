@@ -5,7 +5,6 @@ from .models import CustomUser, Product, Purchase, Return
 
 @admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
-    """Admin interface for CustomUser"""
     fieldsets = UserAdmin.fieldsets + (
         ('Wallet', {'fields': ('wallet',)}),
     )
@@ -14,7 +13,6 @@ class CustomUserAdmin(UserAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    """Admin interface for Product"""
     list_display = ['name', 'price', 'quantity', 'created_at']
     list_filter = ['created_at', 'price']
     search_fields = ['name', 'description']
@@ -56,7 +54,6 @@ class PurchaseAdmin(admin.ModelAdmin):
 
 @admin.register(Return)
 class ReturnAdmin(admin.ModelAdmin):
-    """Admin interface for Return requests"""
     list_display = ['purchase', 'request_date', 'status']
     list_filter = ['status', 'request_date']
     search_fields = ['purchase__user__username', 'purchase__product__name']

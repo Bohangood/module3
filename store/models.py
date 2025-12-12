@@ -6,7 +6,7 @@ from datetime import timedelta
 
 
 class CustomUser(AbstractUser):
-    """Extended User model with wallet field"""
+    
     wallet = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -20,7 +20,7 @@ class CustomUser(AbstractUser):
 
 
 class Product(models.Model):
-    """Product model for the online store"""
+    
     name = models.CharField(max_length=255)
     description = models.TextField()
     price = models.DecimalField(
@@ -45,7 +45,7 @@ class Product(models.Model):
 
 
 class Purchase(models.Model):
-    """Purchase model for tracking user purchases"""
+    
     user = models.ForeignKey(
         CustomUser,
         on_delete=models.CASCADE,
@@ -69,7 +69,7 @@ class Purchase(models.Model):
         return f"{self.user.username} - {self.product.name} ({self.quantity}x)"
 
     def can_return(self):
-        """Check if purchase can be returned (within 3 minutes)"""
+        
         return timezone.now() - self.purchase_date < timedelta(minutes=3)
 
     class Meta:
@@ -77,7 +77,6 @@ class Purchase(models.Model):
 
 
 class Return(models.Model):
-    """Return request model"""
     purchase = models.OneToOneField(
         Purchase,
         on_delete=models.CASCADE,
